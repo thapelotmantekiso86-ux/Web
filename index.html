@@ -1161,6 +1161,112 @@
       display: block;
     }
 
+    /* Automated-Style Order Confirmation Email Preview Card */
+    .email-preview-card {
+      margin-top: 22px;
+      background: linear-gradient(180deg, #1b1626 0%, #100d17 100%);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-luxury);
+      display: none;
+    }
+
+    .email-preview-card.visible {
+      display: block;
+    }
+
+    .email-preview-topbar {
+      background: rgba(255, 105, 180, 0.14);
+      border-bottom: 1px solid var(--border-pink);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .email-preview-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: var(--pink-blush);
+      color: #09070b;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .email-headers-meta {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .email-headers-meta strong {
+      color: var(--pink-blush);
+    }
+
+    .email-body-sheet {
+      margin: 16px;
+      background: #fff9fc;
+      color: #17121c;
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .email-body-brand {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #140f1a;
+      margin-bottom: 4px;
+    }
+
+    .email-body-brand span {
+      color: #c93780;
+    }
+
+    .email-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    .email-items-table th,
+    .email-items-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid #ead8e3;
+      text-align: left;
+    }
+
+    .email-items-table th {
+      color: #6b5364;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .email-items-table td.num,
+    .email-items-table th.num {
+      text-align: right;
+    }
+
+    .email-preview-actions {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     /* Slide-Over Shopping Bag Drawer */
     .bag-backdrop {
       position: fixed;
@@ -1729,12 +1835,12 @@
         <div class="section-tag">Order &amp; Payment Preview</div>
         <h2 class="section-heading">Boutique Checkout</h2>
         <p class="section-lead">
-          Review your order summary, enter your delivery details, choose a payment method, and submit in demo mode.
+          Review your order summary, enter your delivery details, choose a payment method, and preview your automated-style order confirmation email in demo mode.
         </p>
       </div>
 
       <div class="demo-notice" role="status">
-        <strong>DEMO MODE ACTIVE:</strong> No real card charge, bank transfer, or live payment gateway processing occurs on this page. Payments remain in demo mode until a real payment provider is connected. You can also send your bag summary directly via WhatsApp.
+        <strong>DEMO MODE ACTIVE:</strong> No real card charge, bank transfer, or live payment gateway processing occurs on this page, and a static GitHub Pages site cannot send emails silently in the background without an external email API. Submitting generates a live <strong>Order Confirmation Email Preview</strong> below and lets you open a pre-filled email in your mail app or confirm via WhatsApp.
       </div>
 
       <div class="checkout-grid">
@@ -1747,7 +1853,7 @@
           </div>
 
           <div class="form-group">
-            <label for="checkoutEmail" class="form-label">Email Address *</label>
+            <label for="checkoutEmail" class="form-label">Customer Email Address (For Confirmation) *</label>
             <input type="email" id="checkoutEmail" class="form-control" placeholder="e.g. amahle@example.co.za" required />
           </div>
 
@@ -1796,11 +1902,25 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:10px;">
-            <button type="submit" class="btn-luxury">Place Demo Order (No Charge)</button>
+            <button type="submit" class="btn-luxury">Generate Demo Order &amp; Email Preview</button>
             <button type="button" class="btn-ghost" onclick="sendOrderToWhatsApp()">Send Order via WhatsApp ♡</button>
           </div>
 
           <div class="demo-receipt-box" id="demoReceiptBox" aria-live="polite"></div>
+
+          <!-- Automated-Style Customer Order Confirmation Email Preview -->
+          <div class="email-preview-card" id="emailPreviewCard" aria-live="polite">
+            <div class="email-preview-topbar">
+              <span style="font-size:12px; font-weight:700; color:var(--text-white);">Order Confirmation Email Preview</span>
+              <span class="email-preview-badge">Automated Template • Demo Mode</span>
+            </div>
+            <div class="email-headers-meta" id="emailHeadersMeta"></div>
+            <div class="email-body-sheet" id="emailBodySheet"></div>
+            <div class="email-preview-actions">
+              <button type="button" class="btn-luxury" onclick="openCustomerMailApp()">Open in Mail App (mailto:)</button>
+              <button type="button" class="btn-ghost" onclick="copyEmailConfirmationText()">Copy Email Text</button>
+            </div>
+          </div>
         </form>
 
         <div class="checkout-col-box">
@@ -1948,6 +2068,8 @@
 
   <script>
     const WHATSAPP_NUMBER = "27670126869";
+    const BOUTIQUE_EMAIL = "concierge@mauyi.co.za";
+    const BOUTIQUE_ADDRESS = "42 Kloof Street, Gardens, Cape Town, 8001, South Africa";
     const BAG_STORAGE_KEY = "ma_uyi_bag_v1";
     const DELIVERY_FEE_STANDARD = 85;
     const FREE_DELIVERY_THRESHOLD = 750;
@@ -2070,7 +2192,8 @@
     let state = {
       category: "All",
       search: "",
-      bag: loadBagFromStorage()
+      bag: loadBagFromStorage(),
+      lastEmailDraft: null
     };
 
     function formatRand(amount) {
@@ -2396,19 +2519,102 @@
       document.body.style.overflow = "";
     }
 
-    /* Payment Selection & Demo Checkout */
+    /* Payment Selection & Demo Checkout + Order Confirmation Email Preview */
     function selectPaymentOption(labelEl) {
       document.querySelectorAll(".payment-option").forEach(opt => opt.classList.remove("selected"));
       labelEl.classList.add("selected");
+    }
+
+    function buildConfirmationEmailPayload({ demoRef, name, email, phone, address, paymentLabel, items, totals }) {
+      const subject = `Ma Uyi ♡ Order Confirmation Preview (${demoRef}) — Demo Mode`;
+      const deliveryFormatted = totals.delivery === 0 ? "FREE" : formatRand(totals.delivery);
+      const itemTextLines = items
+        .map(item => `  • ${item.name} (x${item.qty}) — ${formatRand(item.lineTotal)}`)
+        .join("\n");
+
+      const plainText = [
+        `Hi ${name},`,
+        "",
+        "Thank you for previewing your order with Ma Uyi ♡ — Your Style. Your Beauty. Your Confidence.",
+        "NOTE: This checkout is in DEMO MODE. No real payment has been processed or charged, and no automated email was sent from a server.",
+        "",
+        `Order Reference: ${demoRef}`,
+        `Status: Demo Order Preview`,
+        `Selected Payment Option: ${paymentLabel}`,
+        "",
+        "Items Summary:",
+        itemTextLines,
+        "",
+        `Subtotal: ${formatRand(totals.subtotal)}`,
+        `Delivery: ${deliveryFormatted}`,
+        `Total: ${formatRand(totals.total)}`,
+        "",
+        "Customer & Delivery Details:",
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Phone: ${phone}`,
+        `Delivery Address: ${address}`,
+        "",
+        `Boutique Location: ${BOUTIQUE_ADDRESS}`,
+        `WhatsApp Concierge: +27 67 012 6869`,
+        `Support Email: ${BOUTIQUE_EMAIL}`,
+        "",
+        "With warmth,",
+        "Ma Uyi ♡ Boutique"
+      ].join("\n");
+
+      const rowsHtml = items.map(item => `
+        <tr>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td class="num">${item.qty}</td>
+          <td class="num">${formatRand(item.lineTotal)}</td>
+        </tr>
+      `).join("");
+
+      const htmlBody = `
+        <div class="email-body-brand">Ma Uyi <span>♡</span></div>
+        <div style="font-size:11px; color:#6b5364; margin-bottom:12px;">Your Style. Your Beauty. Your Confidence.</div>
+        <p style="margin-bottom:8px;">Hi <strong>${escapeHtml(name)}</strong>,</p>
+        <p style="margin-bottom:10px;">
+          Here is your <strong>Order Confirmation Preview</strong> for reference <strong>${escapeHtml(demoRef)}</strong>. Because this storefront is running in <strong>DEMO MODE</strong>, no real payment was charged and no background email was dispatched automatically.
+        </p>
+        <table class="email-items-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">Qty</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="font-size:12px; margin-bottom:10px;">
+          <div>Subtotal: <strong>${formatRand(totals.subtotal)}</strong></div>
+          <div>Delivery: <strong>${deliveryFormatted}</strong></div>
+          <div style="font-size:14px; color:#9e1f5c; margin-top:4px;">Total: <strong>${formatRand(totals.total)}</strong></div>
+        </div>
+        <div style="background:#f9edf4; padding:10px 12px; border-radius:8px; font-size:12px; margin-bottom:10px;">
+          <div><strong>Payment Option (Demo):</strong> ${escapeHtml(paymentLabel)}</div>
+          <div><strong>Delivery Address:</strong> ${escapeHtml(address)}</div>
+          <div><strong>Phone:</strong> ${escapeHtml(phone)}</div>
+        </div>
+        <div style="font-size:11px; color:#6b5364;">
+          Ma Uyi ♡ • ${escapeHtml(BOUTIQUE_ADDRESS)} • ${escapeHtml(BOUTIQUE_EMAIL)}
+        </div>
+      `;
+
+      return { to: email, from: BOUTIQUE_EMAIL, subject, plainText, htmlBody };
     }
 
     function handleDemoCheckoutSubmit(event) {
       event.preventDefault();
       const items = getBagDetailedItems();
       const receiptEl = document.getElementById("demoReceiptBox");
+      const emailCardEl = document.getElementById("emailPreviewCard");
 
       if (items.length === 0) {
         receiptEl.classList.add("visible");
+        emailCardEl.classList.remove("visible");
         receiptEl.innerHTML = "<strong>Bag is empty:</strong> Please add at least one item from the catalogue before testing demo checkout.";
         return;
       }
@@ -2423,7 +2629,7 @@
       const demoRef = "DEMO-" + Math.floor(100000 + Math.random() * 900000);
 
       const linesHtml = items
-        .map(item => `<li>${item.name} × ${item.qty} — ${formatRand(item.lineTotal)}</li>`)
+        .map(item => `<li>${escapeHtml(item.name)} × ${item.qty} — ${formatRand(item.lineTotal)}</li>`)
         .join("");
 
       receiptEl.classList.add("visible");
@@ -2432,7 +2638,7 @@
           Demo Order Preview Created (${demoRef}) — Not Charged
         </div>
         <p style="margin-bottom:8px; color:var(--text-muted);">
-          No real payment was processed. Connect a live payment gateway when ready to accept real transactions.
+          No real payment was processed. Preview the customer confirmation email below or open your mail app / WhatsApp.
         </p>
         <ul style="margin-left:18px; margin-bottom:10px;">${linesHtml}</ul>
         <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phone)})</div>
@@ -2441,7 +2647,71 @@
         <div><strong>Selected Payment Option:</strong> ${escapeHtml(paymentLabel)}</div>
         <div style="margin-top:6px;"><strong>Order Total:</strong> ${formatRand(totals.total)}</div>
       `;
-      showToast("Demo order preview generated (no charge)");
+
+      const emailPayload = buildConfirmationEmailPayload({
+        demoRef,
+        name,
+        email,
+        phone,
+        address,
+        paymentLabel,
+        items,
+        totals
+      });
+      state.lastEmailDraft = emailPayload;
+
+      document.getElementById("emailHeadersMeta").innerHTML = `
+        <div><strong>To:</strong> ${escapeHtml(emailPayload.to)}</div>
+        <div><strong>From (Boutique Preview):</strong> ${escapeHtml(emailPayload.from)}</div>
+        <div><strong>Subject:</strong> ${escapeHtml(emailPayload.subject)}</div>
+      `;
+      document.getElementById("emailBodySheet").innerHTML = emailPayload.htmlBody;
+      emailCardEl.classList.add("visible");
+      emailCardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      showToast("Demo order & email preview generated (no charge)");
+    }
+
+    function openCustomerMailApp() {
+      if (!state.lastEmailDraft) {
+        showToast("Generate a demo order first");
+        return;
+      }
+      const { to, subject, plainText } = state.lastEmailDraft;
+      const mailtoUrl = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainText)}`;
+      window.location.href = mailtoUrl;
+    }
+
+    function copyEmailConfirmationText() {
+      if (!state.lastEmailDraft) {
+        showToast("Generate a demo order first");
+        return;
+      }
+      const text = state.lastEmailDraft.plainText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Confirmation email text copied"))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand("copy");
+        showToast("Confirmation email text copied");
+      } catch (err) {
+        showToast("Could not copy automatically");
+      }
+      document.body.removeChild(helper);
     }
 
     function sendOrderToWhatsApp() {
@@ -2452,6 +2722,7 @@
       }
 
       const name = document.getElementById("checkoutName").value.trim() || "Customer";
+      const email = document.getElementById("checkoutEmail").value.trim() || "Not provided";
       const phone = document.getElementById("checkoutPhone").value.trim() || "Not provided";
       const address = document.getElementById("checkoutAddress").value.trim() || "Not provided";
       const paymentRadio = document.querySelector('input[name="paymentMethod"]:checked');
@@ -2463,7 +2734,7 @@
         .join("\n");
 
       const message = [
-        "Hi Ma Uyi ♡! I would like to enquire about / place an order:",
+        "Hi Ma Uyi ♡! I would like to enquire about / place an order (Demo Mode):",
         "",
         itemLines,
         "",
@@ -2472,6 +2743,7 @@
         `Total: ${formatRand(totals.total)}`,
         `Payment Option: ${paymentLabel}`,
         `Name: ${name}`,
+        `Email: ${email}`,
         `Phone: ${phone}`,
         `Address: ${address}`
       ].join("\n");
@@ -2489,7 +2761,7 @@
 
       banner.classList.add("visible");
       banner.innerHTML = `
-        Thank you, <strong>${escapeHtml(name)}</strong>. Your message has been noted in this static storefront preview. For immediate assistance, reach Ma Uyi ♡ on WhatsApp at <strong>+27 67 012 6869</strong> or email <strong>concierge@mauyi.co.za</strong> (${escapeHtml(email)}).
+        Thank you, <strong>${escapeHtml(name)}</strong>. Your message has been noted in this static storefront preview. For immediate assistance, reach Ma Uyi ♡ on WhatsApp at <strong>+27 67 012 6869</strong> or email <strong>${escapeHtml(BOUTIQUE_EMAIL)}</strong> (${escapeHtml(email)}).
       `;
       event.target.reset();
       showToast("Message prepared for Ma Uyi ♡");
