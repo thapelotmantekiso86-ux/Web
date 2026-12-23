@@ -1,1 +1,124 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma Uyi ♡ | Fashion & Beauty</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#111;border-bottom:1px solid #ec4899}
+.logo{font-size:32px;color:#ff69b4;font-weight:bold}
+nav{padding:14px;text-align:center}
+nav a{color:white;margin:10px;text-decoration:none}
+.hero{text-align:center;padding:75px 20px;background:linear-gradient(135deg,#210b19,#090909)}
+.hero h1{font-size:42px;margin:0;color:#ff69b4}
+.hero p{color:#ddd}
+.btn{background:#ff69b4;color:#111;border:0;padding:12px 22px;border-radius:25px;font-weight:bold;cursor:pointer}
+h2{text-align:center;color:#ff69b4}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:15px}
+.product{background:#171717;border:1px solid #333;border-radius:12px;padding:12px;text-align:center}
+.product .photo{height:125px;background:#292029;border-radius:9px;display:grid;place-items:center;font-size:48px}
+.product h3{font-size:16px}
+.price{color:#ff69b4;font-weight:bold}
+.cart{padding:20px;background:#171717;margin:18px;border-radius:12px}
+.cart p{border-bottom:1px solid #333;padding:8px 0}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Ma Uyi ♡</div>
+<p>FASHION • BEAUTY • CONFIDENCE</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Shop</a>
+<a href="#cart">Bag 🛍️ (<span id="count">0</span>)</a>
+</nav>
+
+<section class="hero" id="home">
+<h1>Welcome to Ma Uyi</h1>
+<p>Your style. Your beauty. Your confidence.</p>
+<a href="#shop"><button class="btn">Shop Now</button></a>
+</section>
+
+<h2 id="shop">Discover Our Collection</h2>
+
+<div class="products">
+<div class="product">
+<div class="photo">👗</div>
+<h3>Elegant Dress</h3>
+<p class="price">R350</p>
+<button class="btn" onclick="add('Elegant Dress',350)">Add to Bag</button>
+</div>
+
+<div class="product">
+<div class="photo">👜</div>
+<h3>Luxury Handbag</h3>
+<p class="price">R450</p>
+<button class="btn" onclick="add('Luxury Handbag',450)">Add to Bag</button>
+</div>
+
+<div class="product">
+<div class="photo">💄</div>
+<h3>Beauty Lip Kit</h3>
+<p class="price">R180</p>
+<button class="btn" onclick="add('Beauty Lip Kit',180)">Add to Bag</button>
+</div>
+
+<div class="product">
+<div class="photo">👠</div>
+<h3>Classic Heels</h3>
+<p class="price">R550</p>
+<button class="btn" onclick="add('Classic Heels',550)">Add to Bag</button>
+</div>
+</div>
+
+<section class="cart" id="cart">
+<h2>Your Shopping Bag</h2>
+<div id="items">Your bag is empty.</div>
+<h3 id="total">Total: R0</h3>
+<button class="btn" onclick="checkout()">Checkout</button>
+</section>
+
+<footer>
+<p>Ma Uyi ♡</p>
+<p>Fashion & Beauty with elegance.</p>
+</footer>
+
+<script>
+let bag=[];
+
+function add(name,price){
+ bag.push({name,price});
+ render();
+ alert(name+" added to your bag!");
+}
+
+function render(){
+ document.getElementById("count").textContent=bag.length;
+ document.getElementById("items").innerHTML=bag.length?
+ bag.map((item,i)=>`<p>${item.name} — R${item.price} <button onclick="removeItem(${i})">Remove</button></p>`).join("")
+ :"Your bag is empty.";
+ let total=bag.reduce((sum,item)=>sum+item.price,0);
+ document.getElementById("total").textContent="Total: R"+total;
+}
+
+function removeItem(i){
+ bag.splice(i,1);
+ render();
+}
+
+function checkout(){
+ if(!bag.length){alert("Your bag is empty!");return;}
+ alert("Demo checkout only. No payment or order has been placed yet.");
+}
+</script>
+
+</body>
+</html>
